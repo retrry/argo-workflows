@@ -19,3 +19,11 @@ func (c *Controller) TestingProcessNextItem(ctx context.Context) bool {
 func (c *Controller) TestingQueueNumRequeues(key string) int {
 	return c.workqueue.NumRequeues(key)
 }
+
+// TestingCleanupQueued reports whether a cleanup is queued, and not yet done,
+// for key: the pod's namespace/name/action, with /uid for deletePodByUID.
+func (c *Controller) TestingCleanupQueued(key string) bool {
+	c.cleanupMu.Lock()
+	defer c.cleanupMu.Unlock()
+	return c.cleanupRequests[key] != nil
+}
